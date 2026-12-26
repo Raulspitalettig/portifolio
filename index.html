@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raul Spitaletti — Desenvolvimento de Sites Profissionais</title>
-<meta name="description" content="Sites institucionais, landing pages e lojas virtuais para clínicas, escritórios, profissionais autônomos e negócios locais. Navegue pelos projetos e fale comigo pelo WhatsApp.">
+<meta name="description" content="Sites institucionais, landing pages e lojas virtuais para clínicas, escritórios, profissionais autônomos e negócios locais, além de automações e social media. Navegue pelos projetos e fale comigo pelo WhatsApp.">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="theme-color" content="#0a0a0a">
@@ -25,6 +25,7 @@
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/js/data.js"></script>
 <script defer src="assets/js/main.js"></script>
+<script>try{if(sessionStorage.v)document.documentElement.classList.add('seen');sessionStorage.v=1}catch(e){}</script>
 </head>
 
 <body class="no-js">
@@ -71,6 +72,7 @@
   </div>
 </div>
 
+<div class="curtain" aria-hidden="true"><svg viewBox="0 0 533 506"><use href="#logo"/></svg></div>
 <main>
   <h1 class="sr-only">Raul Spitaletti — Sites profissionais para empresas e negócios</h1>
 
@@ -104,8 +106,86 @@
       </div>
       <div class="cc-filters" id="filters" role="group" aria-label="Filtrar projetos por categoria"></div>
       <p class="sr-only" id="scLive" aria-live="polite"></p>
+    </div>
+  </section>
 
-      <!-- projetos por segmento -->
+  <!-- AUTOMAÇÕES -->
+  <section class="section" id="automacoes" aria-labelledby="autoTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="label"><span class="num">(02)</span> Automações</p>
+          <h2 class="section-title" id="autoTitle">Responde na hora,<br><em>mesmo sem você.</em></h2>
+        </div>
+        <p class="section-intro" data-reveal>Fluxos que respondem, organizam e avisam sozinhos. Você entra na conversa quando ela precisa de você.</p>
+      </div>
+      <div class="auto" data-reveal>
+        <div class="auto-tabs" id="autoTabs" role="group" aria-label="Escolher exemplo de automação"></div>
+        <div class="auto-panels" id="autoPanels"></div>
+      </div>
+      <div class="section-foot">
+        <p>Conversas ilustrativas. O fluxo é montado com as mensagens do seu negócio.</p>
+        <a href="#" class="btn btn-outline" data-whatsapp="Olá! Vi seu portfólio e gostaria de saber mais sobre automações para o meu negócio.">Quero automatizar</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL MEDIA -->
+  <section class="section" id="social" aria-labelledby="socialTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div data-reveal>
+          <p class="label"><span class="num">(03)</span> Social media</p>
+          <h2 class="section-title" id="socialTitle">Um feed com<br><em>a cara da marca.</em></h2>
+        </div>
+        <p class="section-intro" data-reveal>Posts, carrosséis e stories com o mesmo cuidado visual do site, para a marca ser reconhecida em qualquer lugar.</p>
+      </div>
+      <div class="posts" tabindex="0" role="group" aria-label="Exemplos de peças para redes sociais" data-reveal-stagger>
+        <figure class="post-item">
+          <div class="post post--cream" data-spot>
+            <span class="post-top"><svg viewBox="0 0 533 506" aria-hidden="true"><use href="#logo"/></svg>1/5</span>
+            <p class="post-big">Seu cliente procura.<br>Ele te encontra?</p>
+            <span class="post-end">@spitaletti.dev<i>Arrasta →</i></span>
+          </div>
+          <figcaption>Carrossel</figcaption>
+        </figure>
+        <figure class="post-item">
+          <div class="post post--nox" data-spot>
+            <span class="post-top">Novo no portfólio</span>
+            <img src="assets/img/sites/nox-sm.webp" alt="Página inicial da loja Nox Bijoux" width="720" height="450" loading="lazy" decoding="async">
+            <p class="post-mid">Nox Bijoux<small>Loja virtual de semijoias</small></p>
+            <span class="post-end">@spitaletti.dev</span>
+          </div>
+          <figcaption>Post de lançamento</figcaption>
+        </figure>
+        <figure class="post-item post-item--story">
+          <div class="post post--story" data-spot>
+            <span class="post-top"><svg viewBox="0 0 533 506" aria-hidden="true"><use href="#logo"/></svg></span>
+            <p class="post-mid">Antes de publicar seu site</p>
+            <ul><li>Abre rápido no celular</li><li>Botão de contato à vista</li><li>Endereço e horário certos</li></ul>
+            <span class="post-end">@spitaletti.dev</span>
+          </div>
+          <figcaption>Story</figcaption>
+        </figure>
+        <figure class="post-item">
+          <div class="post post--sand" data-spot>
+            <svg class="post-mark" viewBox="0 0 533 506" aria-hidden="true"><use href="#logo"/></svg>
+            <p class="post-big">Site, direct e feed falando a mesma língua.</p>
+            <span class="post-end">@spitaletti.dev</span>
+          </div>
+          <figcaption>Post de marca</figcaption>
+        </figure>
+      </div>
+      <div class="section-foot">
+        <p>Exemplos de peças criados com a minha própria marca.</p>
+        <a href="#" class="btn btn-outline" data-whatsapp="Olá! Vi seu portfólio e gostaria de saber mais sobre social media para a minha empresa.">Quero cuidar do meu feed</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJETOS POR SEGMENTO -->
+  <section class="section" id="segmentos" aria-label="Projetos por segmento">
+    <div class="wrap">
       <div class="more">
         <div class="more-head" data-reveal>
           <h2>Projetos por segmento</h2>
@@ -121,10 +201,10 @@
     <div class="wrap">
       <div class="section-head">
         <div data-reveal>
-          <p class="label"><span class="num">(02)</span> Serviços</p>
+          <p class="label"><span class="num">(04)</span> Serviços</p>
           <h2 class="section-title" id="servTitle">O que eu<br><em>desenvolvo.</em></h2>
         </div>
-        <p class="section-intro" data-reveal>Do site completo da empresa a uma página única para divulgar um serviço — cada projeto é feito sob medida para o seu negócio.</p>
+        <p class="section-intro" data-reveal>Sites, automações e social media: cada projeto é feito sob medida para o seu negócio.</p>
       </div>
       <ul class="services-list" id="servicesList" data-reveal-stagger></ul>
     </div>
@@ -134,7 +214,7 @@
   <section class="section" aria-labelledby="whyTitle">
     <div class="wrap why-grid">
       <div class="why-sticky" data-reveal>
-        <p class="label"><span class="num">(03)</span> Como posso ajudar</p>
+        <p class="label"><span class="num">(05)</span> Como posso ajudar</p>
         <h2 class="section-title" id="whyTitle">Por que ter um<br><em>site profissional?</em></h2>
         <p>Redes sociais ajudam, mas um site é o endereço oficial do seu negócio — um lugar que é seu, organizado do seu jeito.</p>
       </div>
@@ -147,7 +227,7 @@
     <div class="wrap">
       <div class="section-head">
         <div data-reveal>
-          <p class="label"><span class="num">(04)</span> Processo</p>
+          <p class="label"><span class="num">(06)</span> Processo</p>
           <h2 class="section-title" id="procTitle">Como<br><em>funciona.</em></h2>
         </div>
         <p class="section-intro" data-reveal>Um processo simples e transparente, com você acompanhando cada etapa.</p>
@@ -180,7 +260,7 @@
   <!-- CONTACT -->
   <section class="section" id="contato" aria-labelledby="contactTitle">
     <div class="wrap">
-      <p class="label" data-reveal><span class="num">(05)</span> Contato</p>
+      <p class="label" data-reveal><span class="num">(07)</span> Contato</p>
       <h2 class="contact-title" id="contactTitle" data-reveal>Vamos criar seu<br><em>próximo site?</em></h2>
       <ul class="channels" id="channels" data-reveal-stagger></ul>
     </div>

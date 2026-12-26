@@ -252,12 +252,34 @@ const niches = [
   ['Hotelaria', 'Experiência imersiva do destino.']
 ];
 
+/* Automações de exemplo: [aba, título, etapas [título, texto], conversa [quem, texto]]
+   quem: 'in' = cliente | 'out' = resposta automática | 'btn' = botão | 'note' = aviso */
+const automations = [
+  ['Instagram', 'Do comentário ao direct', [
+    ['Comentário', 'A pessoa comenta a palavra-chave no post.'],
+    ['Mensagem no direct', 'A resposta chega com um botão.'],
+    ['Link entregue', 'Ela toca no botão e recebe o que pediu.']
+  ], [['note', 'Comentou no seu post: “QUERO”'], ['out', 'Oi! Vi seu comentário. Posso te enviar o catálogo por aqui?'], ['btn', 'Quero o catálogo'], ['out', 'Prontinho, aqui está o link. Qualquer dúvida, é só responder.']]],
+  ['WhatsApp', 'Atendimento fora do horário', [
+    ['Mensagem recebida', 'O cliente escreve depois do expediente.'],
+    ['Triagem', 'O fluxo pergunta o assunto e guarda a resposta.'],
+    ['Você assume', 'De manhã, a conversa já está organizada.']
+  ], [['in', 'Boa noite! Vocês fazem orçamento?'], ['out', 'Boa noite! Fazemos, sim. Sobre qual serviço você quer saber?'], ['in', 'Instalação'], ['out', 'Anotado. Nossa equipe continua com você amanhã, a partir das 8h.']]],
+  ['Site', 'Formulário que vira contato', [
+    ['Formulário enviado', 'O visitante preenche os dados no site.'],
+    ['Registro na planilha', 'O contato é salvo sem digitação.'],
+    ['Aviso no celular', 'Você recebe os dados na hora.']
+  ], [['note', 'Novo contato pelo site'], ['out', 'Interesse: orçamento de site. Prefere falar à tarde.'], ['note', 'Salvo na planilha de contatos'], ['btn', 'Abrir conversa']]]
+];
+
 const services = [
   ['Sites institucionais', 'A presença completa da sua empresa: quem vocês são, o que fazem e como entrar em contato.'],
   ['Landing Pages', 'Uma página focada em um serviço ou campanha, feita para levar o visitante a uma única ação.'],
   ['E-commerce', 'Lojas virtuais com vitrine organizada, páginas de produto claras e compra descomplicada.'],
   ['Sites para negócios locais', 'Clínicas, restaurantes, salões e escritórios encontrados por quem está perto.'],
   ['Páginas de vendas', 'Estrutura e texto pensados para apresentar uma oferta com clareza e convencer sem exageros.'],
+  ['Automações', 'Respostas no Instagram e no WhatsApp, formulários e avisos funcionando sem trabalho manual.'],
+  ['Social Media', 'Posts, carrosséis e stories com identidade visual alinhada ao seu site.'],
   ['Projetos personalizados', 'Precisa de algo diferente? Conversamos e desenhamos uma solução para o seu caso.']
 ];
 const reasons = [

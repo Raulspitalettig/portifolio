@@ -44,7 +44,34 @@ function formatPhone(n) {
   const m = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/);
   return m ? `(${m[1]}) ${m[2]}-${m[3]}` : '+' + d;
 }
+function renderAutomations() {
+  const tabs = $('#autoTabs'), panels = $('#autoPanels');
+  tabs.innerHTML = automations.map((a, i) => `<button class="chip ${i ? '' : 'is-active'}" type="button" aria-pressed="${!i}">${esc(a[0])}</button>`).join('');
+  panels.innerHTML = automations.map((a, i) => `
+    <div class="auto-panel ${i ? '' : 'is-active'}" data-spot>
+      <div class="auto-flow"><h3>${esc(a[1])}</h3>
+        <ol>${a[2].map(s => `<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol></div>
+      <div class="auto-chat">${a[3].map((m, k) => `<p class="msg msg--${m[0]}" style="--i:${k}">${esc(m[1])}</p>`).join('')}</div>
+    </div>`).join('');
+  const buttons = $$('.chip', tabs);
+  buttons.forEach((b, i) => b.addEventListener('click', () => {
+    buttons.forEach((x, k) => { x.classList.toggle('is-active', k === i); x.setAttribute('aria-pressed', k === i); });
+    $$('.auto-panel', panels).forEach((p, k) => p.classList.toggle('is-active', k === i));
+  }));
+}
+/* Luz que acompanha o mouse nos cards (um único listener para a página) */
+function initSpotlight() {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest('[data-spot], .why-item, .thumb-view, .cta-box');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
+}
 function renderStatic() {
+  renderAutomations();
   $('#servicesList').innerHTML = services.map((s, i) => `
     <li class="service"><span class="service-num">${pad(i + 1)}</span><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><span class="service-arrow" aria-hidden="true">${ARROW_SVG}</span></li>`).join('');
 
@@ -400,6 +427,7 @@ function initScrollAnimations() {
 renderStatic();
 bindWhatsApp();
 initShowcase();
+initSpotlight();
 initScrollAnimations();
 
 })();
