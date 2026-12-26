@@ -205,7 +205,7 @@ function updateInfo(animateIn) {
   const soon = p.status === 'breve';
   els.counter.textContent = `${pad(i + 1)} / ${pad(n)}`;
   els.cat.textContent = p.category;
-  els.status.textContent = soon ? 'Em breve no ar' : p.status === 'real' ? 'Projeto real' : 'Projeto conceitual';
+  els.status.textContent = soon ? 'Em breve no ar' : p.status === 'no-ar' ? 'Site no ar' : p.status === 'real' ? 'Projeto real' : 'Projeto conceitual';
   els.name.textContent = p.name;
   els.type.textContent = `${p.type} · ${p.location}`;
   els.desc.textContent = p.description;

@@ -19,7 +19,7 @@ const CONFIG = {
 /* =========================================================
    2) PROJETOS — adicione, remova ou edite à vontade
    ---------------------------------------------------------
-   status:     "real" = cliente real | "conceito" = projeto demonstrativo (NÃO é cliente real)
+   status:     "real" = cliente real | "conceito" = projeto demonstrativo (NÃO é cliente real)  | "no-ar" = só informa que está publicado
    url:        link do site publicado ("" = botão desativado, sem link quebrado)
    screenshot: print real do site (1440x900). Se preenchido, substitui a prévia gerada.
                Precisa de uma versão menor ao lado (720x450): nome.webp e nome-sm.webp.
@@ -57,11 +57,11 @@ const projects = [
     theme: { accent: '#2a7a33' }
   },
   {
-    id: 0, status: 'breve',
+    id: 0, status: 'no-ar',
     name: 'Nox Bijoux',
-    category: 'E-commerce & Varejo', type: 'Loja virtual', location: 'Em breve no ar',
+    category: 'E-commerce & Varejo', type: 'Loja virtual', location: 'Semijoias',
     description: 'Loja virtual de semijoias com catálogo por categoria, escolha de banho (dourado, prateado e rosé) e do tamanho do aro, busca com filtros, carrinho com progresso para frete grátis e checkout.',
-    url: '', // site ainda sem domínio — o botão fica como "Em breve"
+    url: 'https://nox-lac-gamma.vercel.app',
     screenshot: 'assets/img/sites/nox.webp',
     tags: ['Carrinho e checkout', 'Busca e filtros', 'Variações de banho', 'Frete grátis progressivo'],
     theme: { accent: '#b89be0' }
