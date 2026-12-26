@@ -117,6 +117,7 @@ function mockDesktop(p, lazy) {
 function autoShot(url) { return `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=1600&h=1000`; }
 function shotOf(p) { return p.screenshot || (p.autoScreenshot && p.url ? autoShot(p.url) : ''); }
 function previewHTML(p, lazy) {
+  if (p.screenshot) return `<img class="sc-shot" src="${esc(lazy ? p.screenshot.replace('.webp', '-sm.webp') : p.screenshot)}" alt="" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
   const shot = shotOf(p);
   if (shot) return `<div class="sc-scale">${mockDesktop(p, lazy)}</div><img class="sc-shot" src="${esc(shot)}" alt="" ${lazy ? 'loading="lazy"' : ''} decoding="async" onerror="this.remove()">`;
   if (p.embed && p.url) return `<div class="sc-scale"><iframe src="${esc(p.url)}" title="Prévia ao vivo de ${esc(p.name)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>`;
@@ -130,6 +131,7 @@ function buildLayer(p) {
 }
 function preloadImage(p) {
   if (!p) return;
+  if (p.screenshot) { new Image().src = p.screenshot; return; }
   [shotOf(p), p.image, ...((p.mock && p.mock.photos) || []).map(x => x[1])].forEach(src => { if (src) { const i = new Image(); i.decoding = 'async'; i.src = src; } });
 }
 
@@ -141,7 +143,7 @@ const els = {
   name: $('#pName'), catTop: $('#pCatTop'), desc: $('#pDesc'), tags: $('#pTags'), typeList: $('#pTypeList'),
   tag: $('#pTag'), status: $('#pStatus'), visit: $('#pVisit'), visitText: $('#pVisitText'), like: $('#pLike'),
   counter: $('#pCounter'), total: $('#pTotal'), nextName: $('#pNextName'), live: $('#scLive'),
-  glow: $('#scGlow'), thumbs: $('#thumbs'), moreCount: $('#moreCount')
+  glow: $('#scGlow'), niches: $('#niches'), featured: $('#featured'), moreCount: $('#moreCount')
 };
 const state = { list: projects.slice(), index: 0, dir: 1, filter: 'Todos', animating: false, pending: null, swiped: false };
 const current = () => state.list[state.index];
@@ -154,14 +156,14 @@ function fitPreviews() {
   els.view.style.setProperty('--mw', base + 'px');
   els.view.style.setProperty('--s', sc.toFixed(5));
   els.view.style.setProperty('--mh', Math.max(800, Math.ceil(h / sc)) + 'px');
-  $$('.thumb-view', els.thumbs).forEach(v => v.style.setProperty('--ts', (v.clientWidth / 1280).toFixed(5)));
+  $$('.thumb-view', els.niches).forEach(v => v.style.setProperty('--ts', (v.clientWidth / 1280).toFixed(5)));
 }
-if ('ResizeObserver' in window) { const ro = new ResizeObserver(fitPreviews); ro.observe(els.view); ro.observe(els.thumbs); }
+if ('ResizeObserver' in window) { const ro = new ResizeObserver(fitPreviews); ro.observe(els.view); ro.observe(els.niches); }
 window.addEventListener('resize', fitPreviews, { passive: true });
 
 /* Filtros (dentro do preview, como abas) */
 function renderFilters() {
-  const cats = ['Todos', ...new Set(projects.map(p => p.category))];
+  const cats = ['Todos', ...niches.map(n => n[0])];
   els.filters.innerHTML = cats.map(c =>
     `<button class="chip ${c === state.filter ? 'is-active' : ''}" type="button" data-filter="${esc(c)}" aria-pressed="${c === state.filter}">${esc(c)}</button>`
   ).join('');
@@ -173,7 +175,7 @@ els.filters.addEventListener('click', e => {
   state.filter = btn.dataset.filter;
   const prev = current();
   state.list = state.filter === 'Todos' ? projects.slice() : projects.filter(p => p.category === state.filter);
-  renderFilters(); renderSegments(); renderThumbs();
+  renderFilters(); renderSegments();
   const keep = state.list.indexOf(prev);
   if (keep > -1) { state.index = keep; updateProjectInfo(current(), keep); return; }
   state.index = -1;
@@ -191,24 +193,28 @@ els.segments.addEventListener('click', e => {
   if (b) { const i = +b.dataset.i; if (i !== state.index) goTo(i, i > state.index ? 1 : -1); }
 });
 
-/* Miniaturas "Mais projetos" */
-function renderThumbs() {
-  els.thumbs.innerHTML = state.list.map((p, i) => `
-    <button class="thumb ${i === state.index ? 'is-active' : ''}" type="button" data-i="${i}" aria-label="Ver projeto ${esc(p.name)}" data-cursor="Ver">
-      <span class="thumb-view">${previewHTML(p, true)}</span>
-      <span class="thumb-meta"><b>${esc(p.name)}</b><span>${esc(p.category)}</span></span>
-    </button>`).join('');
-  els.moreCount.textContent = `${state.list.length} ${state.list.length === 1 ? 'projeto' : 'projetos'}`;
-  fitPreviews();
+/* Cartões que abrem o site: destaques e seções por segmento */
+function siteCard(p, big) {
+  const note = p.status === 'conceito' ? 'Conceito' : p.status === 'breve' ? 'Em breve' : '';
+  const body = `
+      <span class="thumb-view">${previewHTML(p, !big)}</span>
+      <span class="thumb-meta"><b>${esc(p.name)}</b>${note ? `<i>${note}</i>` : ''}<span>${esc(big ? p.description : p.type + ' · ' + p.location)}</span></span>`;
+  return p.url
+    ? `<a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site ${esc(p.name)}${note ? ' (' + note.toLowerCase() + ')' : ''} em nova aba" data-cursor="Abrir">${body}</a>`
+    : `<div class="thumb">${body}</div>`;
 }
-els.thumbs.addEventListener('click', e => {
-  const t = e.target.closest('[data-i]');
-  if (!t) return;
-  const i = +t.dataset.i;
-  const top = document.getElementById('projetos').getBoundingClientRect().top + window.scrollY - 78;
-  window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
-  if (i !== state.index) goTo(i, i > state.index ? 1 : -1);
-});
+function renderNiches() {
+  els.featured.innerHTML = projects.filter(p => p.featured).map(p => siteCard(p, true)).join('');
+  els.niches.innerHTML = niches.map(([name, text]) => {
+    const list = projects.filter(p => p.category === name);
+    return `
+    <section class="niche niche--${list.length}" aria-label="${esc(name)}" data-reveal>
+      <h3>${esc(name)}</h3><p>${esc(text)}</p>
+      <div class="thumbs">${list.map(p => siteCard(p)).join('')}</div>
+    </section>`;
+  }).join('');
+  els.moreCount.textContent = `${projects.length} projetos`;
+}
 
 /* Número com efeito "roll" */
 function rollNumber(el, text, dir) {
@@ -262,7 +268,6 @@ function updateProjectInfo(p, i) {
   els.glow.style.setProperty('--glow-c', p.theme?.accent || '#7a4a22');
 
   $$('.seg', els.segments).forEach((s, k) => { s.classList.toggle('is-active', k === i); s.setAttribute('aria-selected', k === i); });
-  $$('.thumb', els.thumbs).forEach((t, k) => t.classList.toggle('is-active', k === i));
   els.live.textContent = `Projeto ${i + 1} de ${state.list.length}: ${p.name}`;
 }
 
@@ -356,7 +361,7 @@ document.addEventListener('keydown', e => {
 });
 
 function initShowcase() {
-  renderFilters(); renderSegments(); renderThumbs();
+  renderFilters(); renderSegments(); renderNiches();
   els.layers.appendChild(buildLayer(current()));
   fitPreviews();
   updateProjectInfo(current(), 0);
@@ -440,7 +445,6 @@ function initScrollAnimations() {
   if (!animate || !window.ScrollTrigger) return;
   $$('[data-reveal]').forEach(el => gsap.from(el, { y: 40, opacity: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
   $$('[data-reveal-stagger]').forEach(el => gsap.from(el.children, { y: 32, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } }));
-  gsap.from('.thumb', { y: 30, opacity: 0, duration: .9, stagger: .06, ease: 'power3.out', scrollTrigger: { trigger: '#thumbs', start: 'top 90%', once: true } });
   const fill = $('#stepsFill');
   fill.style.setProperty('--p', 0);
   ScrollTrigger.create({ trigger: '#steps', start: 'top 75%', end: 'bottom 60%', scrub: .5, onUpdate: self => fill.style.setProperty('--p', self.progress.toFixed(3)) });
@@ -450,29 +454,13 @@ function initScrollAnimations() {
 }
 
 /* =========================================================
-   11) PRELOADER
-   ========================================================= */
-function runPreloader(done) {
-  const pre = $('#preloader');
-  if (!animate) { pre.remove(); done(); return; }
-  const counter = { v: 0 };
-  const out = $('#preloaderCount');
-  gsap.timeline()
-    .to(counter, { v: 100, duration: .9, ease: 'power2.inOut', onUpdate: () => { out.textContent = pad(Math.round(counter.v)); } }, 0)
-    .to('#preloaderBar', { scaleX: 1, duration: .9, ease: 'power2.inOut' }, 0)
-    .to(pre, { yPercent: -100, duration: .8, ease: 'expo.inOut' }, '+=0.05')
-    .add(done, '-=0.45')
-    .add(() => pre.remove());
-}
-
-/* =========================================================
-   12) INIT
+   11) INIT
    ========================================================= */
 renderStatic();
 bindWhatsApp();
 initShowcase();
 prepareIntro();
 initScrollAnimations();
-runPreloader(intro);
+intro();
 
 })();

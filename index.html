@@ -27,12 +27,6 @@
 <body class="no-js">
 <script>document.body.classList.remove('no-js');</script>
 
-<div class="preloader" id="preloader" aria-hidden="true">
-  <span class="preloader-bar" id="preloaderBar"></span>
-  <span class="preloader-brand" data-config="brand">Raul Spitaletti</span>
-  <span class="preloader-count" id="preloaderCount">00</span>
-</div>
-
 <!-- HEADER -->
 <header class="site-header" id="header">
   <div class="wrap header-inner">
@@ -148,13 +142,19 @@
       </div>
       <p class="sr-only" id="scLive" aria-live="polite"></p>
 
-      <!-- mais projetos -->
+      <!-- destaques -->
+      <div class="more" data-reveal>
+        <div class="more-head"><h2>Projetos em destaque</h2></div>
+        <div class="featured" id="featured"></div>
+      </div>
+
+      <!-- projetos por segmento -->
       <div class="more">
         <div class="more-head" data-reveal>
-          <h2>Mais projetos</h2>
+          <h2>Projetos por segmento</h2>
           <span id="moreCount"></span>
         </div>
-        <div class="thumbs" id="thumbs"></div>
+        <div class="niches" id="niches"></div>
       </div>
     </div>
   </section>
