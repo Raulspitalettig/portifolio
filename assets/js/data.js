@@ -62,27 +62,9 @@ const projects = [
     category: 'E-commerce & Varejo', type: 'Loja virtual', location: 'Em breve no ar',
     description: 'Loja virtual de semijoias com catálogo por categoria, escolha de banho (dourado, prateado e rosé) e do tamanho do aro, busca com filtros, carrinho com progresso para frete grátis e checkout.',
     url: '', // site ainda sem domínio — o botão fica como "Em breve"
-    screenshot: '', embed: false, autoScreenshot: false,
-    // Imagens embutidas no próprio arquivo (o site ainda não tem endereço público)
-    image: 'assets/img/projetos/nox-bijoux/hero.webp',
+    screenshot: 'assets/img/sites/nox.webp',
     tags: ['Carrinho e checkout', 'Busca e filtros', 'Variações de banho', 'Frete grátis progressivo'],
-    theme: { bg: '#050505', fg: '#f4f1ec', accent: '#b89be0', button: '#f4f1ec', buttonText: '#050505', display: 'sans' },
-    mock: {
-      layout: 'hero', logoTop: 'NOX', logoSub: 'BIJOUX',
-      nav: ['Anéis', 'Brincos', 'Colares', 'Pulseiras', 'Novidades'], pill: 'Carrinho',
-      kicker: 'Nova coleção · Ametista',
-      headline: 'Brilho que combina com o seu estilo.', headlineEm: '',
-      text: 'Anéis, brincos, colares e pulseiras com banho dourado, prateado e rosé — para usar todo dia.',
-      cta: 'Comprar agora', cta2: 'Explorar produtos',
-      aside: ['Banhos', 'Dourado · Prateado · Rosé'],
-      sectionTitle: 'Compre por categoria',
-      photos: [
-        ['Anéis', 'assets/img/projetos/nox-bijoux/aneis.webp'],
-        ['Brincos', 'assets/img/projetos/nox-bijoux/brincos.webp'],
-        ['Colares', 'assets/img/projetos/nox-bijoux/colares.webp'],
-        ['Pulseiras', 'assets/img/projetos/nox-bijoux/pulseiras.webp']
-      ]
-    }
+    theme: { accent: '#b89be0' }
   },
   {
     id: 204, status: 'real',
