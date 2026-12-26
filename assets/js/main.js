@@ -116,7 +116,7 @@ function mockDesktop(p, lazy) {
 /* Print automático do site publicado (serviço gratuito mShots). Se falhar, a prévia gerada aparece por baixo. */
 function autoShot(url) { return `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=1600&h=1000`; }
 function shotOf(p) { return p.screenshot || (p.autoScreenshot && p.url ? autoShot(p.url) : ''); }
-const SHOT_SIZES = '(max-width:1024px) 94vw, 62vw'; // igual ao imagesizes do preload no index.html
+const SHOT_SIZES = '(max-width:900px) 86vw, 60vw'; // igual ao imagesizes do preload no index.html
 const smallShot = p => p.screenshot.replace('.webp', '-sm.webp');
 function previewHTML(p, lazy) {
   if (p.screenshot) return `<img class="sc-shot" srcset="${esc(smallShot(p))} 720w, ${esc(p.screenshot)} 1440w" sizes="${lazy ? '(max-width:900px) 320px, 33vw' : SHOT_SIZES}" src="${esc(p.screenshot)}" alt="" width="1440" height="900" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
@@ -125,45 +125,27 @@ function previewHTML(p, lazy) {
   if (p.embed && p.url) return `<div class="sc-scale"><iframe src="${esc(p.url)}" title="Prévia ao vivo de ${esc(p.name)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>`;
   return `<div class="sc-scale">${mockDesktop(p, lazy)}</div>`;
 }
-function buildLayer(p) {
-  const el = document.createElement('div');
-  el.className = 'sc-layer';
-  el.innerHTML = previewHTML(p, false);
-  return el;
-}
-function preloadImage(p) {
-  if (!p) return;
-  if (p.screenshot) { const i = new Image(); i.sizes = SHOT_SIZES; i.srcset = `${smallShot(p)} 720w, ${p.screenshot} 1440w`; return; }
-  [shotOf(p), p.image, ...((p.mock && p.mock.photos) || []).map(x => x[1])].forEach(src => { if (src) { const i = new Image(); i.decoding = 'async'; i.src = src; } });
-}
-
 /* =========================================================
    7) SHOWCASE
    ========================================================= */
 const els = {
-  view: $('#scView'), layers: $('#scLayers'), info: $('#scInfo'), segments: $('#segments'), filters: $('#filters'),
-  name: $('#pName'), catTop: $('#pCatTop'), desc: $('#pDesc'), tags: $('#pTags'), typeList: $('#pTypeList'),
-  tag: $('#pTag'), status: $('#pStatus'), visit: $('#pVisit'), visitText: $('#pVisitText'), like: $('#pLike'),
-  counter: $('#pCounter'), total: $('#pTotal'), nextName: $('#pNextName'), live: $('#scLive'),
-  glow: $('#scGlow'), niches: $('#niches'), featured: $('#featured'), moreCount: $('#moreCount')
+  stage: $('#ccStage'), progress: $('#ccProgress i'), info: $('#ccInfo'), filters: $('#filters'),
+  counter: $('#pCounter'), cat: $('#pCat'), status: $('#pStatus'), name: $('#pName'), type: $('#pType'),
+  desc: $('#pDesc'), tags: $('#pTags'), visit: $('#pVisit'), visitText: $('#pVisitText'), like: $('#pLike'),
+  live: $('#scLive'), niches: $('#niches'), moreCount: $('#moreCount')
 };
-const state = { list: projects.slice(), index: 0, dir: 1, filter: 'Todos', animating: false, pending: null, swiped: false };
-const current = () => state.list[state.index];
+/* pos = card no centro. Cresce sem limite nos dois sentidos; o resto da divisão dá o projeto. */
+const state = { list: projects.slice(), pos: 0, filter: 'Todos', cards: [] };
+const mod = (a, n) => ((a % n) + n) % n;
+const current = () => state.list[mod(state.pos, state.list.length)];
 
-/* Escala das prévias (o mock é renderizado em 1280px e reduzido) */
+/* Escala das prévias geradas (mock de 1280px) */
 function fitPreviews() {
-  const w = els.view.clientWidth, h = els.view.clientHeight;
-  const base = window.innerWidth <= 700 ? 860 : 1280; // no celular a prévia usa uma largura menor para o texto ficar legível
-  const sc = w / base;
-  els.view.style.setProperty('--mw', base + 'px');
-  els.view.style.setProperty('--s', sc.toFixed(5));
-  els.view.style.setProperty('--mh', Math.max(800, Math.ceil(h / sc)) + 'px');
-  $$('.thumb-view', els.niches).forEach(v => v.style.setProperty('--ts', (v.clientWidth / 1280).toFixed(5)));
+  $$('.cc-card, .thumb-view').forEach(v => v.style.setProperty('--ts', (v.clientWidth / 1280).toFixed(5)));
 }
-if ('ResizeObserver' in window) { const ro = new ResizeObserver(fitPreviews); ro.observe(els.view); ro.observe(els.niches); }
-window.addEventListener('resize', fitPreviews, { passive: true });
+if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => { fitPreviews(); layout(); }); ro.observe(els.stage); ro.observe(els.niches); }
 
-/* Filtros (dentro do preview, como abas) */
+/* Filtros */
 function renderFilters() {
   const cats = ['Todos', ...niches.map(n => n[0])];
   els.filters.innerHTML = cats.map(c =>
@@ -171,185 +153,134 @@ function renderFilters() {
   ).join('');
 }
 els.filters.addEventListener('click', e => {
-  e.stopPropagation();
   const btn = e.target.closest('[data-filter]');
   if (!btn || btn.dataset.filter === state.filter) return;
-  state.filter = btn.dataset.filter;
   const prev = current();
+  state.filter = btn.dataset.filter;
   state.list = state.filter === 'Todos' ? projects.slice() : projects.filter(p => p.category === state.filter);
-  renderFilters(); renderSegments();
-  const keep = state.list.indexOf(prev);
-  if (keep > -1) { state.index = keep; updateProjectInfo(current(), keep); return; }
-  state.index = -1;
-  goTo(0, 1, true);
+  state.pos = Math.max(0, state.list.indexOf(prev));
+  $$('.chip', els.filters).forEach(c => { const on = c === btn; c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', on); });
+  renderCards();
+  layout(); updateInfo(true);
 });
 
-/* Segmentos de progresso */
-function renderSegments() {
-  els.segments.innerHTML = state.list.map((p, i) =>
-    `<button class="seg ${i === state.index ? 'is-active' : ''}" type="button" role="tab" aria-selected="${i === state.index}" aria-label="Projeto ${i + 1}: ${esc(p.name)}" data-i="${i}"></button>`).join('');
-  els.total.textContent = pad(state.list.length);
-}
-els.segments.addEventListener('click', e => {
-  const b = e.target.closest('[data-i]');
-  if (b) { const i = +b.dataset.i; if (i !== state.index) goTo(i, i > state.index ? 1 : -1); }
-});
-
-/* Cartões que abrem o site: destaques e seções por segmento */
-function siteCard(p, big) {
-  const note = p.status === 'conceito' ? 'Conceito' : p.status === 'breve' ? 'Em breve' : '';
-  const body = `
-      <span class="thumb-view">${previewHTML(p, true)}</span>
-      <span class="thumb-meta"><b>${esc(p.name)}</b>${note ? `<i>${note}</i>` : ''}<span>${esc(big ? p.description : p.type + ' · ' + p.location)}</span></span>`;
-  return p.url
-    ? `<a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site ${esc(p.name)}${note ? ' (' + note.toLowerCase() + ')' : ''} em nova aba" data-cursor="Abrir">${body}</a>`
-    : `<div class="thumb">${body}</div>`;
-}
-function renderNiches() {
-  els.featured.innerHTML = projects.filter(p => p.featured).map(p => siteCard(p, true)).join('');
-  els.niches.innerHTML = niches.map(([name, text]) => {
-    const list = projects.filter(p => p.category === name);
-    return `
-    <section class="niche niche--${list.length}" aria-label="${esc(name)}" data-reveal>
-      <h3>${esc(name)}</h3><p>${esc(text)}</p>
-      <div class="thumbs">${list.map(p => siteCard(p)).join('')}</div>
-    </section>`;
-  }).join('');
-  els.moreCount.textContent = `${projects.length} projetos`;
+/* Monta os cards. Com 2 a 4 projetos eles se repetem, para sempre haver um de cada lado. */
+function renderCards() {
+  const n = state.list.length;
+  const total = n === 1 ? 1 : n * Math.ceil(5 / n);
+  els.stage.innerHTML = Array.from({ length: total }, () => '<div class="cc-card"></div>').join('');
+  state.cards = $$('.cc-card', els.stage);
+  $('#btnPrev').disabled = $('#btnNext').disabled = n === 1;
+  els.progress.style.width = 100 / n + '%';
 }
 
-/* Número com efeito "roll" */
-function rollNumber(el, text, dir) {
-  const old = el.lastElementChild;
-  if (old && old.textContent === text) return;
-  if (!animate || !old) { el.innerHTML = `<span>${text}</span>`; return; }
-  $$('span', el).slice(0, -1).forEach(s => s.remove());
-  const neu = document.createElement('span');
-  neu.textContent = text;
-  neu.style.cssText = 'position:absolute;left:0;top:0';
-  el.appendChild(neu);
-  gsap.to(old, { yPercent: -100 * dir, duration: .5, ease: 'power3.inOut', onComplete: () => old.remove() });
-  gsap.fromTo(neu, { yPercent: 100 * dir }, { yPercent: 0, duration: .6, ease: 'power3.out', delay: .05, onComplete: () => { neu.style.cssText = ''; } });
+/* Posiciona os cards em volta de "at" (fracionário durante o arrasto) */
+function layout(at = state.pos) {
+  const total = state.cards.length;
+  const css = getComputedStyle(els.stage);
+  const dx = parseFloat(css.getPropertyValue('--dx')) / 100 * els.stage.clientWidth;
+  const side = parseFloat(css.getPropertyValue('--side'));
+  state.cards.forEach((el, i) => {
+    const d = total === 1 ? at * -1 : mod(i - at + total / 2, total) - total / 2;
+    const a = Math.min(Math.abs(d), 2), near = Math.min(a, 1), far = a - near;
+    if (Math.abs(d) <= 2 && !el.firstChild && (near < 1 || far === 0 || document.readyState === 'complete')) {
+      const p = state.list[i % state.list.length];
+      el.innerHTML = previewHTML(p, false) + '<span class="cc-shade"></span>';
+      el.style.setProperty('--ts', (el.clientWidth / 1280).toFixed(5));
+    }
+    el.style.transform = `translate3d(${(Math.sign(d) * dx * (near + far * .4)).toFixed(1)}px,0,0) scale(${(1 - (1 - side) * near - .12 * far).toFixed(4)})`;
+    el.style.opacity = (1 - .15 * near - .85 * far).toFixed(3);
+    el.style.zIndex = 10 - Math.round(a * 2);
+    el.style.visibility = a < 2 ? 'visible' : 'hidden';
+    el.style.setProperty('--shade', (.38 * near).toFixed(3));
+    el.dataset.d = Math.round(d);
+    el.dataset.cursor = Math.round(d) ? 'Ver' : state.list[i % state.list.length].url ? 'Abrir' : 'Arraste';
+  });
 }
+window.addEventListener('load', () => layout()); // completa os cards que ainda estão fora da vista
 
-/* Atualiza nome, descrição, listas, botão, contador etc. */
-function updateProjectInfo(p, i) {
-  if (!p) return;
-  const real = p.status === 'real';
+/* Dados do projeto selecionado */
+function updateInfo(animateIn) {
+  const p = current(), n = state.list.length, i = mod(state.pos, n);
   const soon = p.status === 'breve';
-  const host = hostOf(p.url);
+  els.counter.textContent = `${pad(i + 1)} / ${pad(n)}`;
+  els.cat.textContent = p.category;
+  els.status.textContent = soon ? 'Em breve no ar' : p.status === 'real' ? 'Projeto real' : 'Projeto conceitual';
   els.name.textContent = p.name;
-  els.catTop.textContent = p.category;
+  els.type.textContent = `${p.type} · ${p.location}`;
   els.desc.textContent = p.description;
-  els.tags.innerHTML = (p.tags || []).slice(0, 4).map(t => `<li>${esc(t)}</li>`).join('');
-  els.typeList.innerHTML = [p.type, p.category, p.location].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('');
-  els.tag.textContent = host || (soon ? p.name + ' · em breve' : p.name);
-  els.status.textContent = soon ? 'Em breve no ar' : real ? 'Projeto real' : 'Projeto conceitual';
-  els.status.classList.toggle('is-real', real || soon);
-
+  els.tags.innerHTML = (p.tags || []).map(t => `<li>${esc(t)}</li>`).join('');
   if (p.url) {
     els.visit.href = p.url;
     els.visit.removeAttribute('aria-disabled');
-    els.visit.removeAttribute('tabindex');
-    els.visitText.textContent = 'Visite o site';
-    els.visit.setAttribute('aria-label', `Visitar o site ${p.name} (abre em nova aba)`);
-    els.view.dataset.cursor = 'Abrir';
+    els.visit.setAttribute('aria-label', `Visitar site ${p.name} (abre em nova aba)`);
   } else {
     els.visit.removeAttribute('href');
-    els.visit.setAttribute('aria-disabled', 'true');
-    els.visit.setAttribute('tabindex', '-1');
-    els.visitText.textContent = soon ? 'Em breve' : real ? 'Link em breve' : 'Conceito';
     els.visit.removeAttribute('aria-label');
-    els.view.dataset.cursor = 'Arraste';
+    els.visit.setAttribute('aria-disabled', 'true');
   }
-
-  els.view.setAttribute('aria-label', `Prévia do site ${p.name} — ${p.category}`);
-  rollNumber(els.counter, pad(i + 1), state.dir || 1);
-  const next = state.list[(i + 1) % state.list.length];
-  els.nextName.textContent = state.list.length > 1 ? next.name : '—';
-  els.glow.style.setProperty('--glow-c', p.theme?.accent || '#7a4a22');
-
-  $$('.seg', els.segments).forEach((s, k) => { s.classList.toggle('is-active', k === i); s.setAttribute('aria-selected', k === i); });
-  els.live.textContent = `Projeto ${i + 1} de ${state.list.length}: ${p.name}`;
+  els.visitText.textContent = p.url ? 'Visitar site' : 'Em breve';
+  els.progress.style.transform = `translateX(${i * 100}%)`;
+  if (!animateIn) return;
+  els.live.textContent = `Projeto ${i + 1} de ${n}: ${p.name}`;
+  if (!reduceMotion) $$(':scope > *', els.info).forEach((el, k) => el.animate(
+    [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 450, delay: k * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
 }
-
-/* Transição coordenada (respeita a direção) */
-function animateProjectTransition({ oldL, newL, dir, onSwap }) {
-  if (!animate) { oldL && oldL.remove(); onSwap(); return Promise.resolve(); }
-  return new Promise(resolve => {
-    const infoEls = $$('[data-anim]');
-    const img = newL.querySelector('.sc-shot') || newL.querySelector('.m-media img');
-    const tl = gsap.timeline({
-      onComplete: () => { oldL && oldL.remove(); gsap.set([newL, ...infoEls], { clearProps: 'all' }); resolve(); }
-    });
-    // saída do texto
-    tl.to(infoEls, { x: -18 * dir, opacity: 0, duration: .26, stagger: .03, ease: 'power2.in' }, 0);
-    // saída do preview atual
-    if (oldL) tl.to(oldL, { xPercent: -7 * dir, scale: .965, opacity: 0, duration: .6, ease: 'power3.inOut' }, 0);
-    // entrada do novo preview
-    tl.fromTo(newL,
-      { clipPath: dir > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', xPercent: 9 * dir },
-      { clipPath: 'inset(0% 0% 0% 0%)', xPercent: 0, duration: .8, ease: 'expo.out' }, .12);
-    if (img) tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1, ease: 'expo.out', clearProps: 'transform' }, .12);
-    // troca e entrada das informações em stagger
-    tl.add(onSwap, .3);
-    tl.fromTo(infoEls, { x: 22 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: .55, stagger: .06, ease: 'power3.out', immediateRender: false }, .32);
-  });
+function select(pos) {
+  const changed = pos !== state.pos;
+  state.pos = pos;
+  layout();
+  if (changed) updateInfo(true);
 }
-
-function renderProject(p, i, dir) {
-  const oldL = els.layers.lastElementChild;
-  const newL = buildLayer(p);
-  els.layers.appendChild(newL);
-  fitPreviews();
-  return animateProjectTransition({ oldL, newL, dir, onSwap: () => updateProjectInfo(p, i) }).then(() => {
-    preloadImage(state.list[(i + 1) % state.list.length]);
-    preloadImage(state.list[(i - 1 + state.list.length) % state.list.length]);
-  });
-}
-
-function goTo(newIndex, dir = 1, force = false) {
-  const n = state.list.length;
-  if (!n) return;
-  newIndex = ((newIndex % n) + n) % n;
-  if (newIndex === state.index && !force) return;
-  if (state.animating) { state.pending = { newIndex, dir }; return; }
-  state.animating = true;
-  state.index = newIndex;
-  state.dir = dir;
-  renderProject(state.list[newIndex], newIndex, dir).then(() => {
-    state.animating = false;
-    if (state.pending) { const { newIndex: ni, dir: d } = state.pending; state.pending = null; goTo(ni, d); }
-  });
-}
-function nextProject() { if (state.list.length > 1) goTo(state.index + 1, 1); }
-function previousProject() { if (state.list.length > 1) goTo(state.index - 1, -1); }
-
+function nextProject() { if (state.list.length > 1) select(state.pos + 1); }
+function previousProject() { if (state.list.length > 1) select(state.pos - 1); }
 $('#btnNext').addEventListener('click', nextProject);
 $('#btnPrev').addEventListener('click', previousProject);
-$('#nextLabel').addEventListener('click', nextProject);
 els.like.addEventListener('click', () => {
   openWhatsApp(`Olá! Vi o projeto "${current().name}" no seu portfólio e gostaria de um site parecido para o meu negócio.`);
 });
 
-/* Swipe no celular */
-function handleTouch() {
-  let sx = 0, sy = 0, tracking = false;
-  els.view.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; tracking = true; state.swiped = false; }, { passive: true });
-  els.view.addEventListener('touchend', e => {
-    if (!tracking) return;
-    tracking = false;
-    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) { state.swiped = true; dx < 0 ? nextProject() : previousProject(); }
-  }, { passive: true });
+/* Arrastar com o mouse ou o dedo. A rolagem vertical continua com o navegador (touch-action: pan-y). */
+let drag = null, dragged = false;
+els.stage.addEventListener('pointerdown', e => {
+  if (e.button || !e.isPrimary) return;
+  dragged = false;
+  drag = { x: e.clientX, t: e.timeStamp, step: state.cards[0].clientWidth * .7, dx: 0 };
+});
+els.stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.dx = e.clientX - drag.x;
+  if (!dragged) {
+    if (Math.abs(drag.dx) < 6) return;
+    dragged = true;
+    els.stage.setPointerCapture(e.pointerId);
+    els.stage.classList.add('is-dragging');
+  }
+  const move = Math.max(-1, Math.min(1, -drag.dx / drag.step));
+  layout(state.pos + (state.list.length > 1 ? move : move * .15));
+});
+function endDrag(e) {
+  if (!drag) return;
+  const { dx, t, step } = drag;
+  drag = null;
+  if (!dragged) return;
+  els.stage.classList.remove('is-dragging');
+  const fast = Math.abs(dx) / Math.max(1, e.timeStamp - t) > .4;
+  const go = e.type === 'pointerup' && state.list.length > 1 && (Math.abs(dx) > step * .25 || (fast && Math.abs(dx) > 24));
+  select(state.pos + (go ? -Math.sign(dx) : 0));
 }
-handleTouch();
+els.stage.addEventListener('pointerup', endDrag);
+els.stage.addEventListener('pointercancel', endDrag);
 
-/* Clique no preview abre o site */
-els.view.addEventListener('click', () => {
-  if (state.swiped) { state.swiped = false; return; }
-  const p = current();
-  if (p && p.url) window.open(p.url, '_blank', 'noopener,noreferrer');
+/* Clique: card lateral vem para o centro; card central abre o site */
+els.stage.addEventListener('click', e => {
+  if (dragged) { dragged = false; return; }
+  const card = e.target.closest('.cc-card');
+  if (!card) return;
+  const d = +card.dataset.d;
+  if (d) select(state.pos + d);
+  else if (current().url) window.open(current().url, '_blank', 'noopener,noreferrer');
 });
 
 /* Teclado */
@@ -362,12 +293,31 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') { e.preventDefault(); previousProject(); }
 });
 
+/* Cartões que abrem o site (seções por segmento) */
+function siteCard(p) {
+  const note = p.status === 'conceito' ? 'Conceito' : p.status === 'breve' ? 'Em breve' : '';
+  const body = `
+      <span class="thumb-view">${previewHTML(p, true)}</span>
+      <span class="thumb-meta"><b>${esc(p.name)}</b>${note ? `<i>${note}</i>` : ''}<span>${esc(p.type + ' · ' + p.location)}</span></span>`;
+  return p.url
+    ? `<a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site ${esc(p.name)}${note ? ' (' + note.toLowerCase() + ')' : ''} em nova aba" data-cursor="Abrir">${body}</a>`
+    : `<div class="thumb">${body}</div>`;
+}
+function renderNiches() {
+  els.niches.innerHTML = niches.map(([name, text]) => {
+    const list = projects.filter(p => p.category === name);
+    return `
+    <section class="niche niche--${list.length}" aria-label="${esc(name)}" data-reveal>
+      <h3>${esc(name)}</h3><p>${esc(text)}</p>
+      <div class="thumbs">${list.map(p => siteCard(p)).join('')}</div>
+    </section>`;
+  }).join('');
+  els.moreCount.textContent = `${projects.length} projetos`;
+}
+
 function initShowcase() {
-  renderFilters(); renderSegments(); renderNiches();
-  els.layers.appendChild(buildLayer(current()));
-  fitPreviews();
-  updateProjectInfo(current(), 0);
-  window.addEventListener('load', () => preloadImage(state.list[1]), { once: true });
+  renderFilters(); renderCards(); renderNiches();
+  fitPreviews(); layout(); updateInfo(false);
 }
 
 /* =========================================================

@@ -21,7 +21,6 @@ const CONFIG = {
    ---------------------------------------------------------
    status:     "real" = cliente real | "conceito" = projeto demonstrativo (NÃO é cliente real)
    url:        link do site publicado ("" = botão desativado, sem link quebrado)
-   featured:   true = aparece em "Projetos em destaque".
    screenshot: print real do site (1440x900). Se preenchido, substitui a prévia gerada.
                Precisa de uma versão menor ao lado (720x450): nome.webp e nome-sm.webp.
    autoScreenshot: true = gera o print do site automaticamente a partir da url.
@@ -31,7 +30,7 @@ const CONFIG = {
    ========================================================= */
 const projects = [
   {
-    id: 201, status: 'real', featured: true,
+    id: 201, status: 'real',
     name: 'Arthur Muller',
     category: 'Fitness & Nutrição', type: 'Site de personal trainer', location: 'São Paulo — SP',
     description: 'Site para personal trainer com treino presencial e consultoria online: apresenta o método em seis etapas, os resultados e os depoimentos, e leva o visitante direto ao WhatsApp.',
@@ -40,7 +39,7 @@ const projects = [
     theme: { accent: '#7d9b2f' }
   },
   {
-    id: 202, status: 'conceito', featured: true,
+    id: 202, status: 'conceito',
     name: 'Sovani',
     category: 'Hotelaria', type: 'Redesign conceitual', location: 'Maldivas',
     description: 'Redesign conceitual e independente da experiência digital do resort Soneva Jani, nas Maldivas: uma lagoa em tempo real em que o visitante muda a hora do dia e explora as vilas sobre a água.',
@@ -167,15 +166,6 @@ const projects = [
     theme: { accent: '#9db4d9' }
   },
   {
-    id: 102, status: 'real',
-    name: 'Prime Imóveis',
-    category: 'Imobiliário', type: 'Site de imobiliária', location: 'São Paulo — SP',
-    description: 'Site para imobiliária boutique em São Paulo: busca com filtros por tipo, região, preço e quartos, imóveis em destaque e contato com um corretor pelo WhatsApp.',
-    url: 'https://prime-imoveis-bice.vercel.app', screenshot: 'assets/img/sites/prime.webp',
-    tags: ['Busca com filtros', 'Imóveis em destaque', 'Página por imóvel', 'WhatsApp'],
-    theme: { accent: '#c9a46c' }
-  },
-  {
     id: 101, status: 'real',
     name: 'Arpoador Imóveis',
     category: 'Imobiliário', type: 'Site de imobiliária', location: 'Zona Oeste — São Paulo',
@@ -255,6 +245,15 @@ const projects = [
     url: 'https://podologiaroselirosendo.com.br', screenshot: 'assets/img/sites/roseli.webp',
     tags: ['Páginas por tratamento', 'SEO local', 'WhatsApp', 'Publicações'],
     theme: { accent: '#0e7a43' }
+  },
+  {
+    id: 102, status: 'real',
+    name: 'Prime Imóveis',
+    category: 'Imobiliário', type: 'Site de imobiliária', location: 'São Paulo — SP',
+    description: 'Site para imobiliária boutique em São Paulo: busca com filtros por tipo, região, preço e quartos, imóveis em destaque e contato com um corretor pelo WhatsApp.',
+    url: 'https://prime-imoveis-bice.vercel.app', screenshot: 'assets/img/sites/prime.webp',
+    tags: ['Busca com filtros', 'Imóveis em destaque', 'Página por imóvel', 'WhatsApp'],
+    theme: { accent: '#c9a46c' }
   }
 ];
 

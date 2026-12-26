@@ -22,7 +22,6 @@ Tudo o que muda com frequência está em `assets/js/data.js`:
 - `projects` — cada projeto da galeria (nome, descrição, link, cores, fotos).
   - `url: ''` deixa o botão desativado ("Em breve").
   - `screenshot` aceita um print real do site (`nome.webp` 1440x900 e `nome-sm.webp` 720x450, em `assets/img/sites/`).
-  - `featured: true` coloca o projeto em "Projetos em destaque".
 - `niches` — seções por segmento; o nome precisa ser igual ao `category` dos projetos.
 - `services` e `reasons` — textos das seções de serviços e "Por que ter um site".
 

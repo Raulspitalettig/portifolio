@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raul Spitaletti — Desenvolvimento de Sites Profissionais</title>
 <meta name="description" content="Sites institucionais, landing pages e lojas virtuais para clínicas, escritórios, profissionais autônomos e negócios locais. Navegue pelos projetos e fale comigo pelo WhatsApp.">
-<link rel="icon" type="image/jpeg" href="assets/img/raul-spitaletti.jpg">
-<link rel="apple-touch-icon" href="assets/img/raul-spitaletti.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="author" content="Raul Spitaletti">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Raul Spitaletti — Desenvolvimento de Sites Profissionais">
 <meta property="og:description" content="Uma galeria de sites profissionais criados para diferentes negócios.">
+<meta property="og:url" content="https://raul-spitalettipages.vercel.app/">
+<meta property="og:image" content="https://raul-spitalettipages.vercel.app/assets/img/og.png">
 <meta property="og:site_name" content="Raul Spitaletti">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" fetchpriority="high" href="assets/img/sites/arthur-muller.webp" imagesrcset="assets/img/sites/arthur-muller-sm.webp 720w, assets/img/sites/arthur-muller.webp 1440w" imagesizes="(max-width:1024px) 94vw, 62vw">
+<link rel="preload" as="image" fetchpriority="high" href="assets/img/sites/arthur-muller.webp" imagesrcset="assets/img/sites/arthur-muller-sm.webp 720w, assets/img/sites/arthur-muller.webp 1440w" imagesizes="(max-width:900px) 86vw, 60vw">
 <link rel="stylesheet" href="assets/css/style.css">
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
@@ -27,12 +29,13 @@
 
 <body class="no-js">
 <script>document.body.classList.remove('no-js');</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 533 506"><path fill="currentColor" d="M0 0 394 0 533 139 348 324 243 324 144 225 381 225 381 120 120 120zM0 161 153 314 153 506 0 506zM212 357 384 357 533 506 361 506z"/></symbol></svg>
 
 <!-- HEADER -->
 <header class="site-header" id="header">
   <div class="wrap header-inner">
     <a href="#projetos" class="brand" aria-label="Início">
-      <span class="brand-mark"><img src="assets/img/raul-spitaletti.jpg" alt="Foto de Raul Spitaletti" width="40" height="40"></span>
+      <svg class="brand-mark" viewBox="0 0 533 506" aria-hidden="true"><use href="#logo"/></svg>
       <span data-config="brand">Raul Spitaletti</span>
     </a>
     <nav class="center-nav" aria-label="Principal">
@@ -73,80 +76,34 @@
 
   <!-- SHOWCASE -->
   <section class="showcase" id="projetos" aria-label="Galeria de projetos">
-    <div class="sc-glow" id="scGlow" aria-hidden="true"></div>
     <div class="wrap" id="showcase" role="region" aria-roledescription="carrossel" aria-label="Projetos">
 
-      <!-- linha do título -->
-      <div class="sc-head">
+      <!-- carrossel de cards sobrepostos (montado no main.js) -->
+      <div class="cc">
+        <div class="cc-stage" id="ccStage"></div>
+        <button class="icon-btn cc-arrow prev" id="btnPrev" aria-label="Projeto anterior"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <button class="icon-btn cc-arrow next" id="btnNext" aria-label="Próximo projeto"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 3l6 6-6 6" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        <div class="cc-progress" id="ccProgress" aria-hidden="true"><i></i></div>
+      </div>
+
+      <!-- projeto selecionado -->
+      <div class="cc-info" id="ccInfo">
         <div>
-          <p class="sc-eyebrow"><span>Projeto</span><span class="roll" id="pCounter"><span>01</span></span><span>/ <span id="pTotal">07</span></span><span aria-hidden="true">·</span><span id="pCatTop">—</span></p>
-          <h2 class="sc-title" data-anim id="pName">—</h2>
+          <p class="cc-meta"><span id="pCounter"></span><span id="pCat"></span><span id="pStatus"></span></p>
+          <h2 class="cc-title" id="pName">—</h2>
+          <p class="cc-type" id="pType"></p>
         </div>
-        <div class="sc-head-actions">
-          <button class="icon-btn prev" id="btnPrev" aria-label="Projeto anterior" data-cursor="Anterior">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="1.7"/></svg>
-          </button>
-          <button class="icon-btn next" id="btnNext" aria-label="Próximo projeto" data-cursor="Próximo">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 3l6 6-6 6" stroke="currentColor" stroke-width="1.7"/></svg>
-          </button>
-          <a class="btn btn-white" id="pVisit" href="#" target="_blank" rel="noopener noreferrer" data-cursor="Abrir">
-            <span id="pVisitText">Visite o site</span>
-            <span class="ico" aria-hidden="true">
-              <svg viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M4.5 3H11v6.5" stroke="currentColor" stroke-width="1.6"/></svg>
-              <svg viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M4.5 3H11v6.5" stroke="currentColor" stroke-width="1.6"/></svg>
-            </span>
-          </a>
+        <div class="cc-text">
+          <p class="cc-desc" id="pDesc"></p>
+          <ul class="cc-tags" id="pTags" aria-label="Recursos"></ul>
+        </div>
+        <div class="cc-actions">
+          <a class="btn btn-white" id="pVisit" target="_blank" rel="noopener noreferrer"><span id="pVisitText">Visitar site</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M4.5 3H11v6.5" stroke="currentColor" stroke-width="1.6"/></svg><svg viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M4.5 3H11v6.5" stroke="currentColor" stroke-width="1.6"/></svg></span></a>
+          <button type="button" class="btn btn-outline" id="pLike">Quero um site assim</button>
         </div>
       </div>
-
-      <!-- preview + painel -->
-      <div class="sc-grid">
-        <div class="sc-stage">
-          <div class="sc-bar"><span id="pTag">—</span><span class="sc-status" id="pStatus">Projeto real</span></div>
-          <div class="sc-view" id="scView" role="img" aria-label="Prévia do projeto" data-cursor="Abrir">
-            <div class="sc-layers" id="scLayers"></div>
-          </div>
-          <div class="pv-filters" id="filters" role="group" aria-label="Filtrar projetos por categoria"></div>
-        </div>
-
-        <aside class="sc-side">
-          <article class="card card-info" id="scInfo">
-            <svg class="card-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8.5h19" stroke="currentColor" stroke-width="1.5"/><circle cx="5.5" cy="6.3" r=".8" fill="currentColor"/><circle cx="8" cy="6.3" r=".8" fill="currentColor"/></svg>
-            <p class="sc-desc" id="pDesc" data-anim>—</p>
-            <div class="sc-cols" data-anim>
-              <div><h3>Recursos</h3><ul id="pTags"></ul></div>
-              <div><h3>Tipo</h3><ul id="pTypeList"></ul></div>
-            </div>
-          </article>
-          <div class="card card-cta">
-            <h3>Quer um site assim para o seu negócio?</h3>
-            <p>Conte o que você faz e eu mostro como seu site pode ficar.</p>
-            <button type="button" class="btn btn-outline" id="pLike">
-              Falar pelo WhatsApp
-              <span class="ico" aria-hidden="true">
-                <svg viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M4.5 3H11v6.5" stroke="currentColor" stroke-width="1.6"/></svg>
-                <svg viewBox="0 0 14 14" fill="none"><path d="M3 11L11 3M4.5 3H11v6.5" stroke="currentColor" stroke-width="1.6"/></svg>
-              </span>
-            </button>
-          </div>
-        </aside>
-      </div>
-
-      <!-- progresso -->
-      <div class="sc-foot">
-        <div class="segments" id="segments" role="tablist" aria-label="Escolher projeto"></div>
-        <div class="sc-next">
-          <span class="kbd" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd></span>
-          <button id="nextLabel" type="button">Próximo — <span id="pNextName"></span> →</button>
-        </div>
-      </div>
+      <div class="cc-filters" id="filters" role="group" aria-label="Filtrar projetos por categoria"></div>
       <p class="sr-only" id="scLive" aria-live="polite"></p>
-
-      <!-- destaques -->
-      <div class="more" data-reveal>
-        <div class="more-head"><h2>Projetos em destaque</h2></div>
-        <div class="featured" id="featured"></div>
-      </div>
 
       <!-- projetos por segmento -->
       <div class="more">
@@ -209,7 +166,7 @@
   <section class="cta" aria-labelledby="ctaTitle">
     <div class="wrap">
       <div class="cta-box" data-reveal>
-        <p class="label">Vamos conversar</p>
+        <p class="cta-person"><img src="assets/img/raul-spitaletti.jpg" alt="" width="52" height="52" loading="lazy"><span><b>Raul Spitaletti</b>Desenvolvedor Web</span></p>
         <h2 id="ctaTitle">Seu negócio também pode ter uma presença digital <em>profissional.</em></h2>
         <p>Se você precisa de um site para apresentar sua empresa, divulgar seus serviços ou vender pela internet, vamos conversar.</p>
         <div class="cta-actions">
@@ -233,7 +190,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
-      <span class="brand"><span class="brand-mark"><img src="assets/img/raul-spitaletti.jpg" alt="Foto de Raul Spitaletti" width="40" height="40"></span><span data-config="brand">Raul Spitaletti</span></span>
+      <span class="brand"><svg class="brand-mark" viewBox="0 0 533 506" aria-hidden="true"><use href="#logo"/></svg><span data-config="brand">Raul Spitaletti</span></span>
       <small data-config="role">Desenvolvedor Web</small>
     </div>
     <nav aria-label="Rodapé">
