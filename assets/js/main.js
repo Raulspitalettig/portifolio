@@ -116,8 +116,10 @@ function mockDesktop(p, lazy) {
 /* Print automático do site publicado (serviço gratuito mShots). Se falhar, a prévia gerada aparece por baixo. */
 function autoShot(url) { return `https://s0.wp.com/mshots/v1/${encodeURIComponent(url)}?w=1600&h=1000`; }
 function shotOf(p) { return p.screenshot || (p.autoScreenshot && p.url ? autoShot(p.url) : ''); }
+const SHOT_SIZES = '(max-width:1024px) 94vw, 62vw'; // igual ao imagesizes do preload no index.html
+const smallShot = p => p.screenshot.replace('.webp', '-sm.webp');
 function previewHTML(p, lazy) {
-  if (p.screenshot) return `<img class="sc-shot" src="${esc(lazy ? p.screenshot.replace('.webp', '-sm.webp') : p.screenshot)}" alt="" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
+  if (p.screenshot) return `<img class="sc-shot" srcset="${esc(smallShot(p))} 720w, ${esc(p.screenshot)} 1440w" sizes="${lazy ? '(max-width:900px) 320px, 33vw' : SHOT_SIZES}" src="${esc(p.screenshot)}" alt="" width="1440" height="900" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
   const shot = shotOf(p);
   if (shot) return `<div class="sc-scale">${mockDesktop(p, lazy)}</div><img class="sc-shot" src="${esc(shot)}" alt="" ${lazy ? 'loading="lazy"' : ''} decoding="async" onerror="this.remove()">`;
   if (p.embed && p.url) return `<div class="sc-scale"><iframe src="${esc(p.url)}" title="Prévia ao vivo de ${esc(p.name)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>`;
@@ -131,7 +133,7 @@ function buildLayer(p) {
 }
 function preloadImage(p) {
   if (!p) return;
-  if (p.screenshot) { new Image().src = p.screenshot; return; }
+  if (p.screenshot) { const i = new Image(); i.sizes = SHOT_SIZES; i.srcset = `${smallShot(p)} 720w, ${p.screenshot} 1440w`; return; }
   [shotOf(p), p.image, ...((p.mock && p.mock.photos) || []).map(x => x[1])].forEach(src => { if (src) { const i = new Image(); i.decoding = 'async'; i.src = src; } });
 }
 
@@ -197,7 +199,7 @@ els.segments.addEventListener('click', e => {
 function siteCard(p, big) {
   const note = p.status === 'conceito' ? 'Conceito' : p.status === 'breve' ? 'Em breve' : '';
   const body = `
-      <span class="thumb-view">${previewHTML(p, !big)}</span>
+      <span class="thumb-view">${previewHTML(p, true)}</span>
       <span class="thumb-meta"><b>${esc(p.name)}</b>${note ? `<i>${note}</i>` : ''}<span>${esc(big ? p.description : p.type + ' · ' + p.location)}</span></span>`;
   return p.url
     ? `<a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir o site ${esc(p.name)}${note ? ' (' + note.toLowerCase() + ')' : ''} em nova aba" data-cursor="Abrir">${body}</a>`
@@ -283,7 +285,7 @@ function animateProjectTransition({ oldL, newL, dir, onSwap }) {
     // saída do texto
     tl.to(infoEls, { x: -18 * dir, opacity: 0, duration: .26, stagger: .03, ease: 'power2.in' }, 0);
     // saída do preview atual
-    if (oldL) tl.to(oldL, { xPercent: -7 * dir, scale: .965, opacity: 0, filter: 'blur(5px)', duration: .6, ease: 'power3.inOut' }, 0);
+    if (oldL) tl.to(oldL, { xPercent: -7 * dir, scale: .965, opacity: 0, duration: .6, ease: 'power3.inOut' }, 0);
     // entrada do novo preview
     tl.fromTo(newL,
       { clipPath: dir > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', xPercent: 9 * dir },
@@ -365,7 +367,7 @@ function initShowcase() {
   els.layers.appendChild(buildLayer(current()));
   fitPreviews();
   updateProjectInfo(current(), 0);
-  preloadImage(state.list[1]);
+  window.addEventListener('load', () => preloadImage(state.list[1]), { once: true });
 }
 
 /* =========================================================
@@ -430,17 +432,6 @@ function initCursor() {
 /* =========================================================
    10) ANIMAÇÕES
    ========================================================= */
-function prepareIntro() {
-  if (!animate) return;
-  gsap.set('#header', { y: -16, opacity: 0 });
-  gsap.set('[data-intro]', { y: 28, opacity: 0 });
-}
-function intro() {
-  if (!animate) return;
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .to('#header', { y: 0, opacity: 1, duration: .9 }, 0)
-    .to('[data-intro]', { y: 0, opacity: 1, duration: 1.1, stagger: .08, clearProps: 'transform' }, .1);
-}
 function initScrollAnimations() {
   if (!animate || !window.ScrollTrigger) return;
   $$('[data-reveal]').forEach(el => gsap.from(el, { y: 40, opacity: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
@@ -459,8 +450,6 @@ function initScrollAnimations() {
 renderStatic();
 bindWhatsApp();
 initShowcase();
-prepareIntro();
 initScrollAnimations();
-intro();
 
 })();
